@@ -1,4 +1,4 @@
-const CACHE_NAME = "markaz-khalid-v2";
+const CACHE_NAME = "markaz-khalid-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", (event) => {
