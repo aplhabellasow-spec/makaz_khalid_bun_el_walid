@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARKAZ KHALID BUN EL WALID</title>
+  <style>
+    :root {
+      --bg: #110e0c;
+      --card: #1a1512;
+      --card-2: #241d19;
+      --border: #3a2f27;
+      --text: #f5efe8;
+      --muted: #b8aba0;
+      --accent: #8a4f21;
+      --accent-hover: #a25d27;
+      --danger: #ff7b7b;
+      --ok: #7ce0a3;
+    }
+
+    body.light {
+      --bg: #f5f2ed;
+      --card: #ffffff;
+      --card-2: #f0ebe3;
+      --border: #d8cfc4;
+      --text: #1c1714;
+      --muted: #5d524a;
+      --accent: #7a441a;
+      --accent-hover: #5e3312;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 76px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    main { max-width: 860px; margin: 16px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h2, h3, h4 { margin: 0 0 10px; }
+    p { margin: 6px 0; color: var(--muted); }
+
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .role-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .role-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .msg { margin-top: 10px; font-size: 0.92rem; color: var(--muted); }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--danger); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 10;
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+    }
+    nav.bottom-nav button.active {
+      color: var(--text);
+      background: var(--card-2);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">MARKAZ KHALID BUN EL WALID</div>
+      <span id="session-badge" class="badge">Non connecté</span>
+    </div>
+    <div class="top-actions">
+      <button id="theme-btn" type="button" class="secondary">Mode clair</button>
+      <button id="logout-btn" type="button" class="secondary hidden">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- AUTHENTIFICATION : CONNEXION ADMIN / COMPTE + CRÉATION DE COMPTE -->
+    <section id="auth-view" class="card">
+      <div class="tabs">
+        <button id="tab-login-btn" type="button">Connexion (Admin / Compte)</button>
+        <button id="tab-signup-btn" type="button" class="secondary">Créer un compte</button>
+      </div>
+
+      <!-- Connexion -->
+      <div id="login-panel">
+        <h3>Connexion Administrateur / Utilisateur</h3>
+        <p>Connectez-vous avec votre e-mail et mot de passe.</p>
+        <div class="grid-2">
+          <input id="login-email" type="email" placeholder="Adresse e-mail" autocomplete="email" />
+          <input id="login-password" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+        </div>
+        <div style="margin-top:10px;">
+          <button id="login-submit-btn" type="button">Se connecter</button>
+        </div>
+        <div id="login-msg" class="msg"></div>
+      </div>
+
+      <!-- Création de compte -->
+      <div id="signup-panel" class="hidden">
+        <h3>Créer un compte</h3>
+        <p>Renseignez votre e-mail, votre téléphone, choisissez votre option puis votre mot de passe.</p>
+
+        <div class="grid">
+          <div class="grid-2">
+            <input id="signup-email" type="email" placeholder="Adresse e-mail" autocomplete="email" />
+            <input id="signup-phone" type="tel" placeholder="Numéro de téléphone" autocomplete="tel" />
+          </div>
+
+          <div>
+            <p style="margin-bottom:6px;">Choisissez votre option :</p>
+            <div class="role-grid">
+              <button type="button" class="role-btn" data-role="admin">Administrateur Général</button>
+              <button type="button" class="role-btn" data-role="director">Directeur</button>
+              <button type="button" class="role-btn" data-role="student">Élève</button>
+              <button type="button" class="role-btn" data-role="teacher">Enseignant</button>
+            </div>
+          </div>
+
+          <input id="signup-password" type="password" placeholder="Code / mot de passe (min. 6 caractères)" autocomplete="new-password" />
+          <div>
+            <button id="signup-submit-btn" type="button">Valider et accéder à l'application</button>
+          </div>
+        </div>
+        <div id="signup-msg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <section id="app-view" class="hidden">
+      <div id="view-accueil" class="card">
+        <h2>Tableau de bord</h2>
+        <p id="welcome-text"></p>
+        <p>Total élèves enregistrés : <strong id="kpi-students">0</strong></p>
+        <div id="admin-banner" class="hidden" style="margin-top:10px;">
+          <span class="badge">Accès complet Administrateur Général</span>
+        </div>
+      </div>
+
+      <div id="view-eleves" class="hidden">
+        <section id="admin-add-student-card" class="card hidden">
+          <h3>Ajouter un élève</h3>
+          <div class="grid">
+            <input id="student-fullname" type="text" placeholder="Nom et prénom" />
+            <div class="grid-2">
+              <select id="student-sex">
+                <option value="Garçon">Garçon</option>
+                <option value="Fille">Fille</option>
+              </select>
+              <input id="student-phone" type="tel" placeholder="Téléphone (optionnel)" />
+            </div>
+            <div>
+              <button id="add-student-btn" type="button">Enregistrer l'élève</button>
+            </div>
+          </div>
+          <div id="student-add-msg" class="msg"></div>
+        </section>
+
+        <section class="card">
+          <h3>Liste des élèves</h3>
+          <input id="student-search" type="text" placeholder="Rechercher un élève..." style="margin-bottom:10px;" />
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Sexe</th>
+                  <th>Téléphone</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-apropos" class="card hidden">
+        <h3>À propos</h3>
+        <p>MARKAZ KHALID BUN EL WALID — Gestion des accès par rôle.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button type="button" data-view="accueil" class="active">Accueil</button>
+    <button type="button" data-view="eleves">Élèves</button>
+    <button type="button" data-view="apropos">À propos</button>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = "https://sdcivnhtnwkrwalkxoxb.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkY2l2bmh0bndrcndhbGt4b3hiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0Njc2MTQsImV4cCI6MjExNDA0MzYxNH0.8X6T62HCAtut4tCtyyhRo4mtFb_vPIOyXpKzly6ccL8";
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.error("Init Supabase:", err);
+    }
+
+    const ROLE_LABELS = {
+      admin: "Administrateur Général",
+      director: "Directeur",
+      student: "Élève",
+      teacher: "Enseignant",
+    };
+
+    let selectedRole = null;
+    let currentRole = null;
+    let cachedStudents = [];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setMsg(id, text, type = "") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "msg" + (type ? " " + type : "");
+    }
+
+    // Thème
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      document.getElementById("theme-btn").textContent =
+        document.body.classList.contains("light") ? "Mode sombre" : "Mode clair";
+    });
+
+    // Onglets Connexion / Créer un compte
+    const tabLogin = document.getElementById("tab-login-btn");
+    const tabSignup = document.getElementById("tab-signup-btn");
+    tabLogin.addEventListener("click", () => {
+      document.getElementById("login-panel").classList.remove("hidden");
+      document.getElementById("signup-panel").classList.add("hidden");
+      tabLogin.classList.remove("secondary");
+      tabSignup.classList.add("secondary");
+    });
+    tabSignup.addEventListener("click", () => {
+      document.getElementById("signup-panel").classList.remove("hidden");
+      document.getElementById("login-panel").classList.add("hidden");
+      tabSignup.classList.remove("secondary");
+      tabLogin.classList.add("secondary");
+    });
+
+    // Choix du rôle
+    document.querySelectorAll(".role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRole = btn.dataset.role;
+        document.querySelectorAll(".role-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Navigation interne
+    document.querySelectorAll("#bottom-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll("#bottom-nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-accueil").classList.toggle("hidden", view !== "accueil");
+        document.getElementById("view-eleves").classList.toggle("hidden", view !== "eleves");
+        document.getElementById("view-apropos").classList.toggle("hidden", view !== "apropos");
+      });
+    });
+
+    // Connexion
+    document.getElementById("login-submit-btn").addEventListener("click", async () => {
+      if (!supabaseClient) {
+        return setMsg("login-msg", "Supabase non initialisé.", "err");
+      }
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      if (!email || !password) return setMsg("login-msg", "Renseignez l'e-mail et le mot de passe.", "err");
+
+      setMsg("login-msg", "Connexion...");
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return setMsg("login-msg", error.message, "err");
+      setMsg("login-msg", "");
+      if (data?.session) await syncAuthState(data.session);
+    });
+
+    // Création de compte
+    document.getElementById("signup-submit-btn").addEventListener("click", async () => {
+      if (!supabaseClient) {
+        return setMsg("signup-msg", "Supabase non initialisé.", "err");
+      }
+
+      const email = document.getElementById("signup-email").value.trim();
+      const phone = document.getElementById("signup-phone").value.trim();
+      const password = document.getElementById("signup-password").value;
+
+      if (!email || !phone || !selectedRole || !password) {
+        return setMsg("signup-msg", "Renseignez l'e-mail, le téléphone, le rôle et le mot de passe.", "err");
+      }
+
+      setMsg("signup-msg", "Création du compte...");
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { phone, role: selectedRole } },
+      });
+
+      if (error) return setMsg("signup-msg", error.message, "err");
+
+      if (data?.user) {
+        await supabaseClient
+          .from("profiles")
+          .upsert({ id: data.user.id, email, phone, role: selectedRole }, { onConflict: "id" });
+      }
+
+      if (data?.session) {
+        setMsg("signup-msg", "Compte créé. Accès activé.", "ok");
+        await syncAuthState(data.session, selectedRole);
+      } else {
+        setMsg("signup-msg", "Compte créé. Confirmez votre e-mail puis connectez-vous.", "ok");
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+    });
+
+    function applyPermissions(role) {
+      currentRole = role || "student";
+      const isAdmin = currentRole === "admin";
+      const canSeeStudentsList = ["admin", "director", "teacher"].includes(currentRole);
+
+      document.getElementById("admin-banner").classList.toggle("hidden", !isAdmin);
+      document.getElementById("admin-add-student-card").classList.toggle("hidden", !isAdmin);
+      document.querySelector('[data-view="eleves"]').classList.toggle("hidden", !canSeeStudentsList);
+    }
+
+    // Ajout d'élève (Administrateur Général uniquement)
+    document.getElementById("add-student-btn").addEventListener("click", async () => {
+      if (!supabaseClient) return setMsg("student-add-msg", "Supabase non initialisé.", "err");
+      if (currentRole !== "admin") return setMsg("student-add-msg", "Réservé à l'Administrateur Général.", "err");
+
+      const fullName = document.getElementById("student-fullname").value.trim();
+      const sex = document.getElementById("student-sex").value;
+      const phone = document.getElementById("student-phone").value.trim() || null;
+
+      if (!fullName) return setMsg("student-add-msg", "Saisissez le nom et prénom.", "err");
+      setMsg("student-add-msg", "Enregistrement...");
+
+      const { error } = await supabaseClient.from("students").insert({
+        full_name: fullName,
+        sex,
+        gender: sex,
+        phone,
+        status: "actif",
+      });
+
+      if (error) return setMsg("student-add-msg", error.message, "err");
+      setMsg("student-add-msg", "Élève enregistré.", "ok");
+      document.getElementById("student-fullname").value = "";
+      document.getElementById("student-phone").value = "";
+      await loadStudents();
+    });
+
+    async function loadStudents() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("students")
+        .select("full_name, sex, gender, phone, status")
+        .order("created_at", { ascending: false });
+
+      if (error) return;
+      cachedStudents = data || [];
+      document.getElementById("kpi-students").textContent = String(cachedStudents.length);
+      renderStudentsTable();
+    }
+
+    function renderStudentsTable() {
+      const q = document.getElementById("student-search").value.trim().toLowerCase();
+      const rows = cachedStudents.filter((s) =>
+        [s.full_name, s.phone, s.status].some((v) => String(v || "").toLowerCase().includes(q))
+      );
+
+      document.getElementById("students-tbody").innerHTML = rows.length
+        ? rows.map((s) => `
+            <tr>
+              <td>${escapeHtml(s.full_name)}</td>
+              <td>${escapeHtml(s.sex || s.gender || "")}</td>
+              <td>${escapeHtml(s.phone || "")}</td>
+              <td>${escapeHtml(s.status || "")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Aucun élève trouvé.</td></tr>`;
+    }
+
+    document.getElementById("student-search").addEventListener("input", renderStudentsTable);
+
+    async function syncAuthState(session, fallbackRole = null) {
+      if (!session?.user) {
+        currentRole = null;
+        document.getElementById("logout-btn").classList.add("hidden");
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("bottom-nav").classList.add("hidden");
+        document.getElementById("auth-view").classList.remove("hidden");
+        document.getElementById("session-badge").textContent = "Non connecté";
+        return;
+      }
+
+      let role = fallbackRole || session.user.user_metadata?.role || null;
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("role, email")
+        .eq("id", session.user.id)
+        .single();
+
+      if (profile?.role) role = profile.role;
+      role = role || "student";
+
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+
+      const label = ROLE_LABELS[role] || role;
+      document.getElementById("session-badge").textContent = `${label} — ${session.user.email}`;
+      document.getElementById("welcome-text").textContent = `Connecté en tant que ${label} (${session.user.email}).`;
+
+      applyPermissions(role);
+      await loadStudents();
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        syncAuthState(session);
+      });
+
+      (async () => {
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          await syncAuthState(session);
+        } catch (err) {
+          console.error("Session init:", err);
+        }
+      })();
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
