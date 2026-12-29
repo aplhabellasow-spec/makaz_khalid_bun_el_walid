@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARKAZ KHALID BUN EL WALID</title>
+  <style>
+    :root {
+      --bg: #110e0c;
+      --card: #1a1512;
+      --card-2: #241d19;
+      --border: #3a2f27;
+      --text: #f5efe8;
+      --muted: #b8aba0;
+      --accent: #8a4f21;
+      --accent-hover: #a25d27;
+      --gold: #ffd089;
+      --danger: #ff7b7b;
+      --ok: #7ce0a3;
+    }
+
+    body.light {
+      --bg: #f5f2ed;
+      --card: #ffffff;
+      --card-2: #f0ebe3;
+      --border: #d8cfc4;
+      --text: #1c1714;
+      --muted: #5d524a;
+      --accent: #7a441a;
+      --accent-hover: #5e3312;
+      --gold: #7a441a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 76px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    main { max-width: 860px; margin: 16px auto; padding: 0 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    h2, h3, h4 { margin: 0 0 10px; }
+    p { margin: 6px 0; color: var(--muted); }
+
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .role-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .role-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .role-span-2 {
+      grid-column: span 2;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .msg { margin-top: 10px; font-size: 0.92rem; color: var(--muted); }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--danger); }
+
+    .pin-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--gold);
+    }
+    .pin-code {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--gold);
+      margin: 8px 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 10;
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+    }
+    nav.bottom-nav button.active {
+      color: var(--text);
+      background: var(--card-2);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">MARKAZ KHALID BUN EL WALID</div>
+      <span id="session-badge" class="badge">Non connecté</span>
+    </div>
+    <div class="top-actions">
+      <button id="theme-btn" type="button" class="secondary">Mode clair</button>
+      <button id="logout-btn" type="button" class="secondary hidden">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ÉCRAN D'ENTRÉE : CHOIX DU RÔLE EN 2 COLONNES -->
+    <section id="role-gate-view" class="card">
+      <h3>Qui se connecte ?</h3>
+      <p>Choisissez votre profil pour afficher la connexion correspondante. Les droits réels sont vérifiés après connexion.</p>
+
+      <div class="role-grid">
+        <button type="button" class="role-btn" data-role="admin">Admin</button>
+        <button type="button" class="role-btn" data-role="director">Directeur</button>
+        <button type="button" class="role-btn" data-role="teacher">Enseignant</button>
+        <button type="button" class="role-btn" data-role="parent">Parent</button>
+        <button type="button" class="role-btn role-span-2" data-role="student">Élève (Matricule + PIN)</button>
+      </div>
+
+      <!-- Formulaire Staff / Parent -->
+      <div id="staff-role-login-box" class="hidden" style="margin-top:14px;">
+        <h4 id="selected-role-title">Connexion</h4>
+        <div class="grid-2">
+          <input id="staff-email-input" type="email" placeholder="Adresse e-mail" autocomplete="email" />
+          <input id="staff-password-input" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="staff-login-btn" type="button">Se connecter</button>
+          <button id="back-to-roles-btn" type="button" class="secondary">Changer de profil</button>
+        </div>
+        <div id="staff-login-msg" class="msg"></div>
+      </div>
+
+      <!-- Formulaire Élève -->
+      <div id="student-role-login-box" class="hidden" style="margin-top:14px;">
+        <h4>Connexion Élève</h4>
+        <div class="grid-2">
+          <input id="student-matricule-input" type="text" placeholder="Matricule (ex. MKB-123456)" autocomplete="off" />
+          <input id="student-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Code PIN" />
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="student-pin-login-btn" type="button">Accéder à mon espace</button>
+          <button id="back-to-roles-student-btn" type="button" class="secondary">Changer de profil</button>
+        </div>
+        <div id="student-login-msg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- ESPACE ÉLÈVE (RÉSULTAT RPC) -->
+    <section id="student-portal-view" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <h2 id="student-portal-name">Espace Élève</h2>
+          <p id="student-portal-meta"></p>
+        </div>
+        <button id="student-exit-btn" type="button" class="secondary">Quitter</button>
+      </div>
+      <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
+      <h4>Annonces</h4>
+      <ul id="student-announcements-list"></ul>
+      <h4>Bulletins / Suivi</h4>
+      <ul id="student-reports-list"></ul>
+    </section>
+
+    <!-- ESPACE AUTHENTIFIÉ (ADMIN / DIRECTEUR / ENSEIGNANT / PARENT) -->
+    <section id="app-view" class="hidden">
+      <div id="view-accueil" class="card">
+        <h2>Tableau de bord</h2>
+        <p id="welcome-text"></p>
+        <p>Total élèves enregistrés : <strong id="kpi-students">0</strong></p>
+        <div data-admin-only="true" class="hidden" style="margin-top:10px;">
+          <span class="badge">Accès complet Administrateur actif</span>
+        </div>
+      </div>
+
+      <div id="view-eleves" class="hidden">
+        <section id="admin-add-student-card" class="card hidden" data-admin-only="true">
+          <h3>Ajouter un élève (PIN automatique)</h3>
+          <div class="grid">
+            <input id="mkb-fullname" type="text" placeholder="Nom et prénom" />
+            <div class="grid-2">
+              <select id="mkb-sex">
+                <option value="Garçon">Garçon</option>
+                <option value="Fille">Fille</option>
+              </select>
+              <input id="mkb-profession" type="text" value="Élève" placeholder="Profession (facultatif)" />
+            </div>
+            <div class="grid-2">
+              <input id="mkb-phone" type="tel" placeholder="Téléphone (facultatif)" />
+              <input id="mkb-matricule-custom" type="text" placeholder="Matricule (optionnel, auto si vide)" />
+            </div>
+            <div>
+              <button id="mkb-register-student-btn" type="button">Enregistrer l'élève</button>
+            </div>
+          </div>
+          <div id="mkb-admin-msg" class="msg"></div>
+
+          <div id="mkb-one-time-pin-modal" class="pin-box">
+            <div><strong>Code PIN à remettre une seule fois</strong> (non consultable ensuite)</div>
+            <div id="mkb-pin-summary" class="msg"></div>
+            <div id="mkb-pin-value" class="pin-code"></div>
+            <button id="mkb-copy-pin-btn" type="button">Copier</button>
+            <button id="mkb-hide-pin-btn" type="button" class="secondary">J'ai noté, masquer</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Liste des élèves</h3>
+          <input id="student-search-input" type="text" placeholder="Recherche nom, matricule, profession..." style="margin-bottom:10px;" />
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Matricule</th>
+                  <th>Nom</th>
+                  <th>Sexe</th>
+                  <th>Profession</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-apropos" class="card hidden">
+        <h3>À propos</h3>
+        <p>Système de gestion scolaire — MARKAZ KHALID BUN EL WALID.</p>
+        <p>Accès élèves par matricule + code PIN haché via RPC Supabase.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button type="button" data-view="accueil" class="active">Accueil</button>
+    <button type="button" data-view="eleves">Élèves</button>
+    <button type="button" data-view="apropos">À propos</button>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = "TON_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "TA_CLE_ANON_SUPABASE";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentProfile = null;
+    let cachedStudents = [];
+    let selectedEntryRole = null;
+
+    const ROLE_LABELS = {
+      admin: "Admin (accès complet)",
+      director: "Directeur (accès direction)",
+      teacher: "Enseignant (accès classe)",
+      parent: "Parent (accès famille)",
+      student: "Élève (Matricule + PIN)",
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setMsg(id, text, type = "") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "msg" + (type ? " " + type : "");
+    }
+
+    // Thème clair / sombre
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      document.getElementById("theme-btn").textContent =
+        document.body.classList.contains("light") ? "Mode sombre" : "Mode clair";
+    });
+
+    // Sélecteur de profil (2 colonnes)
+    document.querySelectorAll(".role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedEntryRole = btn.dataset.role;
+        document.querySelectorAll(".role-btn").forEach((b) => b.classList.toggle("active", b === btn));
+
+        const isStudent = selectedEntryRole === "student";
+        document.getElementById("student-role-login-box").classList.toggle("hidden", !isStudent);
+        document.getElementById("staff-role-login-box").classList.toggle("hidden", isStudent);
+        document.getElementById("selected-role-title").textContent = `Connexion — ${ROLE_LABELS[selectedEntryRole]}`;
+      });
+    });
+
+    function resetRoleGate() {
+      selectedEntryRole = null;
+      document.querySelectorAll(".role-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("staff-role-login-box").classList.add("hidden");
+      document.getElementById("student-role-login-box").classList.add("hidden");
+      setMsg("staff-login-msg", "");
+      setMsg("student-login-msg", "");
+    }
+
+    document.getElementById("back-to-roles-btn").addEventListener("click", resetRoleGate);
+    document.getElementById("back-to-roles-student-btn").addEventListener("click", resetRoleGate);
+
+    function applyRolePermissions(role) {
+      const isAdmin = role === "admin";
+      const isDirector = role === "director";
+      const isTeacher = role === "teacher";
+      const isParent = role === "parent";
+
+      document.getElementById("admin-add-student-card").classList.toggle("hidden", !isAdmin);
+      document.querySelector('[data-view="eleves"]').classList.toggle("hidden", !(isAdmin || isDirector || isTeacher || isParent));
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+    }
+
+    // Navigation interne
+    document.querySelectorAll("#bottom-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll("#bottom-nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-accueil").classList.toggle("hidden", view !== "accueil");
+        document.getElementById("view-eleves").classList.toggle("hidden", view !== "eleves");
+        document.getElementById("view-apropos").classList.toggle("hidden", view !== "apropos");
+      });
+    });
+
+    // Connexion Staff / Parent
+    document.getElementById("staff-login-btn").addEventListener("click", async () => {
+      const email = document.getElementById("staff-email-input").value.trim();
+      const password = document.getElementById("staff-password-input").value;
+      if (!email || !password) return setMsg("staff-login-msg", "Renseignez l'e-mail et le mot de passe.", "err");
+
+      setMsg("staff-login-msg", "Connexion...");
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return setMsg("staff-login-msg", error.message, "err");
+      setMsg("staff-login-msg", "");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      resetRoleGate();
+    });
+
+    // Connexion Élève par Matricule + PIN
+    document.getElementById("student-pin-login-btn").addEventListener("click", async () => {
+      const matricule = document.getElementById("student-matricule-input").value.trim().toUpperCase();
+      const pin = document.getElementById("student-pin-input").value.trim();
+      if (!matricule || !pin) return setMsg("student-login-msg", "Renseignez le matricule et le code PIN.", "err");
+
+      setMsg("student-login-msg", "Vérification...");
+      const { data, error } = await supabaseClient.rpc("student_pin_login", {
+        p_matricule: matricule,
+        p_pin: pin,
+      });
+
+      if (error) return setMsg("student-login-msg", "Erreur : " + error.message, "err");
+      const student = Array.isArray(data) ? data[0] : data;
+      if (!student) return setMsg("student-login-msg", "Matricule ou code PIN incorrect.", "err");
+
+      setMsg("student-login-msg", "");
+      renderStudentPortal(student);
+    });
+
+    document.getElementById("student-exit-btn").addEventListener("click", () => {
+      document.getElementById("student-portal-view").classList.add("hidden");
+      document.getElementById("role-gate-view").classList.remove("hidden");
+      document.getElementById("session-badge").textContent = "Non connecté";
+      document.getElementById("student-pin-input").value = "";
+      resetRoleGate();
+    });
+
+    function renderStudentPortal(student) {
+      document.getElementById("role-gate-view").classList.add("hidden");
+      document.getElementById("app-view").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("student-portal-view").classList.remove("hidden");
+
+      document.getElementById("session-badge").textContent = `Élève : ${student.matricule}`;
+      document.getElementById("student-portal-name").textContent = student.full_name;
+      document.getElementById("student-portal-meta").textContent =
+        `Matricule : ${student.matricule} — Statut : ${student.status || "actif"}`;
+
+      const announcements = student.announcements || [];
+      document.getElementById("student-announcements-list").innerHTML = announcements.length
+        ? announcements.map((a) => `<li><strong>${escapeHtml(a.title || "Annonce")}</strong> : ${escapeHtml(a.content || a.body || "")}</li>`).join("")
+        : "<li>Aucune annonce pour le moment.</li>";
+
+      const reports = student.reports || [];
+      document.getElementById("student-reports-list").innerHTML = reports.length
+        ? reports.map((r) => `<li>${escapeHtml(r.period || "Bulletin")} — ${escapeHtml(r.summary || r.notes || "")}</li>`).join("")
+        : "<li>Aucun bulletin disponible.</li>";
+    }
+
+    // Affichage unique du PIN initial (Admin)
+    function showOneTimePinModal({ fullName, matricule, pin }) {
+      document.getElementById("mkb-pin-summary").textContent = `${fullName} — Matricule : ${matricule}`;
+      document.getElementById("mkb-pin-value").textContent = pin;
+      document.getElementById("mkb-one-time-pin-modal").style.display = "block";
+    }
+
+    document.getElementById("mkb-copy-pin-btn").addEventListener("click", async () => {
+      const summary = document.getElementById("mkb-pin-summary").textContent;
+      const pin = document.getElementById("mkb-pin-value").textContent;
+      try {
+        await navigator.clipboard.writeText(`${summary} | PIN : ${pin}`);
+        setMsg("mkb-admin-msg", "Matricule et PIN copiés.", "ok");
+      } catch (_) {
+        setMsg("mkb-admin-msg", "Copie manuelle nécessaire.", "err");
+      }
+    });
+
+    document.getElementById("mkb-hide-pin-btn").addEventListener("click", () => {
+      document.getElementById("mkb-pin-value").textContent = "";
+      document.getElementById("mkb-one-time-pin-modal").style.display = "none";
+    });
+
+    // Enregistrement élève avec PIN auto (Admin)
+    document.getElementById("mkb-register-student-btn").addEventListener("click", async () => {
+      if (currentProfile?.role !== "admin") {
+        return setMsg("mkb-admin-msg", "Action réservée à l'administrateur.", "err");
+      }
+
+      const fullName = document.getElementById("mkb-fullname").value.trim();
+      const sex = document.getElementById("mkb-sex").value;
+      const profession = document.getElementById("mkb-profession").value.trim() || "Élève";
+      const phone = document.getElementById("mkb-phone").value.trim() || null;
+      const matricule = document.getElementById("mkb-matricule-custom").value.trim() || null;
+
+      if (!fullName) return setMsg("mkb-admin-msg", "Veuillez saisir le nom et prénom.", "err");
+      setMsg("mkb-admin-msg", "Enregistrement...");
+
+      const { data, error } = await supabaseClient.rpc("create_student_with_pin", {
+        p_full_name: fullName,
+        p_sex: sex,
+        p_profession: profession,
+        p_phone: phone,
+        p_matricule: matricule,
+      });
+
+      if (error) return setMsg("mkb-admin-msg", "Erreur : " + error.message, "err");
+      const created = Array.isArray(data) ? data[0] : data;
+
+      showOneTimePinModal({
+        fullName: created.full_name,
+        matricule: created.matricule,
+        pin: created.initial_pin,
+      });
+
+      setMsg("mkb-admin-msg", `Élève enregistré (${created.matricule}).`, "ok");
+      document.getElementById("mkb-fullname").value = "";
+      document.getElementById("mkb-phone").value = "";
+      document.getElementById("mkb-matricule-custom").value = "";
+      await loadStudents();
+    });
+
+    async function loadStudents() {
+      const { data, error } = await supabaseClient
+        .from("students")
+        .select("matricule, full_name, sex, gender, profession, status")
+        .order("created_at", { ascending: false });
+
+      if (error) return;
+      cachedStudents = data || [];
+      document.getElementById("kpi-students").textContent = String(cachedStudents.length);
+      renderStudentsTable();
+    }
+
+    function renderStudentsTable() {
+      const q = document.getElementById("student-search-input").value.trim().toLowerCase();
+      const rows = cachedStudents.filter((s) =>
+        [s.matricule, s.full_name, s.profession, s.status]
+          .some((v) => String(v || "").toLowerCase().includes(q))
+      );
+
+      document.getElementById("students-tbody").innerHTML = rows.length
+        ? rows.map((s) => `
+            <tr>
+              <td>${escapeHtml(s.matricule)}</td>
+              <td>${escapeHtml(s.full_name)}</td>
+              <td>${escapeHtml(s.sex || s.gender || "")}</td>
+              <td>${escapeHtml(s.profession || "")}</td>
+              <td>${escapeHtml(s.status || "")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Aucun élève trouvé.</td></tr>`;
+    }
+
+    document.getElementById("student-search-input").addEventListener("input", renderStudentsTable);
+
+    async function syncAuthState(session) {
+      if (!session?.user) {
+        currentProfile = null;
+        document.getElementById("logout-btn").classList.add("hidden");
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("bottom-nav").classList.add("hidden");
+        document.getElementById("role-gate-view").classList.remove("hidden");
+        document.getElementById("session-badge").textContent = "Non connecté";
+        return;
+      }
+
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("full_name, email, role")
+        .eq("id", session.user.id)
+        .single();
+
+      currentProfile = profile || { email: session.user.email, role: "authenticated" };
+
+      document.getElementById("role-gate-view").classList.add("hidden");
+      document.getElementById("student-portal-view").classList.add("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+      document.getElementById("session-badge").textContent =
+        `${currentProfile.role} — ${currentProfile.email || session.user.email}`;
+
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      applyRolePermissions(currentProfile.role);
+
+      document.getElementById("welcome-text").textContent =
+        `Connecté en tant que ${currentProfile.full_name || session.user.email} (${currentProfile.role}).`;
+
+      await loadStudents();
+    }
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      syncAuthState(session);
+    });
+
+    (async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      await syncAuthState(session);
+    })();
+  </script>
+</body>
+</html>
